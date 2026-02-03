@@ -1,0 +1,51 @@
+:root {
+  /* Global dark-only theme tokens */
+  --bg: #141414;
+  --text: #ffffff;
+  --accent: #fdaf35;
+  --border: rgba(255, 255, 255, 0.15);
+
+  --card: rgba(255, 255, 255, 0.04);
+  --cardHover: rgba(255, 255, 255, 0.06);
+
+  --radius: 14px;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+::selection {
+  background: rgba(253, 175, 53, 0.25);
+}
+
+/* Utility classes for consistent layout rhythm */
+.container {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.hr {
+  height: 1px;
+  background: var(--border);
+  border: 0;
+}
+
+.muted {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 12px;
+}
+
+/* Focus styles (accessibility) */
+:focus-visible {
+  outline: 2px solid rgba(253, 175, 53, 0.6);
+  outline-offset: 2px;
+}

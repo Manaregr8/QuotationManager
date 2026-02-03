@@ -1,0 +1,44 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.row form {
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .row form {
+    width: 100%;
+  }
+
+  .row form :global(button) {
+    width: 100%;
+  }
+}
+
+.notice {
+  border: 1px solid rgba(253, 175, 53, 0.35);
+  background: rgba(253, 175, 53, 0.10);
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+
+.success {
+  border-color: rgba(253, 175, 53, 0.35);
+  background: rgba(253, 175, 53, 0.10);
+}

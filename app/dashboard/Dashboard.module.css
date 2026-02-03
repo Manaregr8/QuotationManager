@@ -1,0 +1,45 @@
+.stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.activityList {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.notif {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  min-width: 0;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.unread {
+  background: rgba(253, 175, 53, 0.06);
+}
+
+.title {
+  font-weight: 600;
+}
+
+.message {
+  margin-top: 4px;
+}
+
+.meta {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-color: rgba(253, 175, 53, 0.55);
+  text-underline-offset: 4px;
+  word-break: break-word;
+}

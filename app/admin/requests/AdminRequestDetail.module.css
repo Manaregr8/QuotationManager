@@ -1,0 +1,9 @@
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.sectionGrid {
+  display: grid;
+  gap: 10px;
+}

@@ -1,0 +1,194 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RequestStatus {
+  PENDING
+  QUOTED
+  PAID
+}
+
+enum PaymentProvider {
+  MOCK
+}
+
+enum PaymentStatus {
+  SUCCEEDED
+  FAILED
+}
+
+enum NotificationRecipientType {
+  USER
+  ADMIN
+}
+
+enum NotificationType {
+  REQUEST_SUBMITTED
+  QUOTATION_SUBMITTED
+  PAYMENT_SUCCEEDED
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+
+  companyName   String?
+  gstNumber     String?
+  mobileNumber  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  requests      Request[]
+  notifications Notification[]
+
+  @@index([createdAt])
+}
+
+model Admin {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  name          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  notifications Notification[]
+
+  @@index([createdAt])
+}
+
+model Request {
+  id           String        @id @default(cuid())
+  userId       String
+  status       RequestStatus @default(PENDING)
+
+  companyName  String
+  gstNumber    String
+  mobileNumber String
+  emailId      String
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  quotedAt     DateTime?
+  paidAt       DateTime?
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parts        Part[]
+  quotation    Quotation?
+  payment      Payment?
+  notifications Notification[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model Part {
+  id        String   @id @default(cuid())
+  requestId String
+  partName  String
+
+  description String?
+  unit        String?
+  quantity    Int      @default(1)
+
+  imageUrl    String?
+
+  // Filled by admin when generating quotation
+  unitPrice Decimal?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  request   Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+}
+
+model Quotation {
+  id            String   @id @default(cuid())
+  requestId     String   @unique
+
+  gstPercent    Decimal  @default(0)
+  discountAmount Decimal @default(0)
+  notes         String?
+
+  subtotal      Decimal  @default(0)
+  gstAmount     Decimal  @default(0)
+  totalAmount   Decimal  @default(0)
+
+  acceptedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  request       Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+}
+
+model Payment {
+  id          String          @id @default(cuid())
+  requestId   String          @unique
+
+  provider    PaymentProvider
+  status      PaymentStatus   @default(SUCCEEDED)
+  providerRef String          @unique
+
+  amount      Decimal
+  currency    String          @default("INR")
+
+  createdAt   DateTime @default(now())
+
+  request     Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+}
+
+model Notification {
+  id             String                    @id @default(cuid())
+  type           NotificationType
+  recipientType  NotificationRecipientType
+
+  recipientUserId  String?
+  recipientAdminId String?
+
+  title          String
+  message        String
+  relatedRequestId String?
+
+  readAt         DateTime?
+  createdAt      DateTime @default(now())
+
+  user           User?    @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+  admin          Admin?   @relation(fields: [recipientAdminId], references: [id], onDelete: Cascade)
+  request        Request? @relation(fields: [relatedRequestId], references: [id], onDelete: Cascade)
+
+  @@index([recipientType, createdAt])
+  @@index([recipientUserId, readAt])
+  @@index([recipientAdminId, readAt])
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  partName      String
+  partDescription String?
+  partNumber    String   @unique
+  partCategory  String?
+  hsnCode       String?
+  uom           String?
+  quantity      Int      @default(0)
+  taxRate       Decimal  @default(0)
+  buyingPrice   Decimal  @default(0)
+  sellingPrice  Decimal  @default(0)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([partName])
+}
