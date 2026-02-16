@@ -79,6 +79,12 @@ export default function AdminLoginClient() {
               {loading ? "Signing in…" : "Sign in"}
             </Button>
           </div>
+
+          <div className={styles.sub}>
+            <Link className={styles.link} href="/auth/admin/forgot">
+              Forgot password?
+            </Link>
+          </div>
         </form>
       </div>
     </div>

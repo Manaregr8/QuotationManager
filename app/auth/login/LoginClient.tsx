@@ -81,6 +81,12 @@ export default function LoginClient() {
           </div>
 
           <div className={styles.sub}>
+            <Link className={styles.link} href="/auth/forgot">
+              Forgot password?
+            </Link>
+          </div>
+
+          <div className={styles.sub}>
             Admin?{" "}
             <Link className={styles.link} href="/auth/admin">
               Sign in here

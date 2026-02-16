@@ -33,6 +33,11 @@ enum NotificationType {
   PAYMENT_SUCCEEDED
 }
 
+enum PasswordResetRole {
+  USER
+  ADMIN
+}
+
 model User {
   id            String   @id @default(cuid())
   email         String   @unique
@@ -46,6 +51,7 @@ model User {
 
   requests      Request[]
   notifications Notification[]
+  passwordResetTokens PasswordResetToken[] @relation("UserPasswordResetTokens")
 
   @@index([createdAt])
 }
@@ -59,8 +65,31 @@ model Admin {
   updatedAt     DateTime @updatedAt
 
   notifications Notification[]
+  passwordResetTokens PasswordResetToken[] @relation("AdminPasswordResetTokens")
 
   @@index([createdAt])
+}
+
+model PasswordResetToken {
+  id        String            @id @default(cuid())
+  role      PasswordResetRole
+  email     String
+
+  // Store only a hash of the token so leaked DB data can't be used to reset passwords.
+  tokenHash String            @unique
+
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime          @default(now())
+
+  userId    String?
+  adminId   String?
+
+  user      User?             @relation("UserPasswordResetTokens", fields: [userId], references: [id], onDelete: Cascade)
+  admin     Admin?            @relation("AdminPasswordResetTokens", fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([email, role, createdAt])
+  @@index([expiresAt])
 }
 
 model Request {
